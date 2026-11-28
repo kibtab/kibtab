@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kibtab/kibtab/internal/core/ports"
@@ -19,6 +20,14 @@ const EnvKeyMaxConns = "KIBTAB_DB_MAX_CONNS"
 // EnvKeyMinConns is the environment variable that holds the pool minimum.
 const EnvKeyMinConns = "KIBTAB_DB_MIN_CONNS"
 
+// EnvKeyQueryTimeout is the environment variable that holds the time limit
+// for one query.
+const EnvKeyQueryTimeout = "KIBTAB_DB_QUERY_TIMEOUT"
+
+// defaultQueryTimeout is the time limit for one query when the environment
+// holds no value for EnvKeyQueryTimeout.
+const defaultQueryTimeout = 30 * time.Second
+
 // EnvKeyTestDatabaseURL is the environment variable that points the
 // integration tests at a PostgreSQL instance.
 const EnvKeyTestDatabaseURL = "KIBTAB_TEST_DATABASE_URL"
@@ -28,6 +37,7 @@ type Engine struct {
 	pool          *pgxpool.Pool
 	dialect       Dialect
 	tables        []string
+	queryTimeout  time.Duration
 	retentionDays int
 	registry      *TableRegistry
 	repository    *RowRepository
@@ -74,6 +84,15 @@ func NewEngine(ctx context.Context, getenv func(string) string) (*Engine, error)
 		config.MinConns = int32(minConns)
 	}
 
+	queryTimeout, err := parseQueryTimeout(getenv)
+	if err != nil {
+		return nil, err
+	}
+	// The server stops a query at the limit, so the timeout holds for each
+	// statement on each connection.
+	config.ConnConfig.RuntimeParams["statement_timeout"] =
+		strconv.FormatInt(queryTimeout.Milliseconds(), 10)
+
 	pool, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
 		return nil, fmt.Errorf("create pool: %w", err)
@@ -90,6 +109,7 @@ func NewEngine(ctx context.Context, getenv func(string) string) (*Engine, error)
 		pool:          pool,
 		dialect:       Dialect{},
 		tables:        tables,
+		queryTimeout:  queryTimeout,
 		retentionDays: retentionDays,
 	}
 	engine.registry = NewTableRegistry(pool, tables)
@@ -152,4 +172,28 @@ func (e *Engine) Pool() *pgxpool.Pool {
 // Tables returns the parsed table list.
 func (e *Engine) Tables() []string {
 	return append([]string(nil), e.tables...)
+}
+
+// QueryTimeout returns the time limit for one query.
+func (e *Engine) QueryTimeout() time.Duration {
+	return e.queryTimeout
+}
+
+// parseQueryTimeout reads the query timeout from the environment. It
+// returns the default when the variable is empty. A value that is no
+// duration or a value below one millisecond returns an error.
+func parseQueryTimeout(getenv func(string) string) (time.Duration, error) {
+	raw := getenv(EnvKeyQueryTimeout)
+	if raw == "" {
+		return defaultQueryTimeout, nil
+	}
+	timeout, err := time.ParseDuration(raw)
+	if err != nil {
+		return 0, fmt.Errorf("parse %s: %w", EnvKeyQueryTimeout, err)
+	}
+	if timeout < time.Millisecond {
+		return 0, fmt.Errorf("%s must be at least 1ms, got %s",
+			EnvKeyQueryTimeout, raw)
+	}
+	return timeout, nil
 }

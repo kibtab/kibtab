@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kibtab/kibtab/internal/core/domain"
@@ -272,6 +273,103 @@ func TestNewEngineSetsPoolConfig(t *testing.T) {
 	stats := engine.Pool().Stat()
 	if stats.MaxConns() != 10 {
 		t.Fatalf("MaxConns: got %d, want 10", stats.MaxConns())
+	}
+}
+
+// newTimeoutEngine builds an engine from a query timeout value. The test
+// reads no database, because the pool opens no connection at build time.
+func newTimeoutEngine(t *testing.T, value string) (*Engine, error) {
+	t.Helper()
+	getenv := func(key string) string {
+		switch key {
+		case "DATABASE_URL":
+			return "postgres://localhost/kibtab"
+		case EnvKeyQueryTimeout:
+			return value
+		}
+		return ""
+	}
+	return NewEngine(context.Background(), getenv)
+}
+
+// TestNewEngineDefaultQueryTimeout tests that the engine holds 30s when the
+// environment names no timeout.
+func TestNewEngineDefaultQueryTimeout(t *testing.T) {
+	engine, err := newTimeoutEngine(t, "")
+	if err != nil {
+		t.Fatalf("NewEngine: %v", err)
+	}
+	defer func() { _ = engine.Close() }()
+
+	if got := engine.QueryTimeout(); got != defaultQueryTimeout {
+		t.Fatalf("QueryTimeout: got %s, want %s", got, defaultQueryTimeout)
+	}
+
+	params := engine.Pool().Config().ConnConfig.RuntimeParams
+	if got := params["statement_timeout"]; got != "30000" {
+		t.Fatalf("statement_timeout: got %q, want %q", got, "30000")
+	}
+}
+
+// TestNewEngineSetsQueryTimeout tests that the engine passes the timeout to
+// each connection and that PostgreSQL reads it in milliseconds.
+func TestNewEngineSetsQueryTimeout(t *testing.T) {
+	engine, err := newTimeoutEngine(t, "250ms")
+	if err != nil {
+		t.Fatalf("NewEngine: %v", err)
+	}
+	defer func() { _ = engine.Close() }()
+
+	if got := engine.QueryTimeout(); got != 250*time.Millisecond {
+		t.Fatalf("QueryTimeout: got %s, want 250ms", got)
+	}
+
+	params := engine.Pool().Config().ConnConfig.RuntimeParams
+	if got := params["statement_timeout"]; got != "250" {
+		t.Fatalf("statement_timeout: got %q, want %q", got, "250")
+	}
+}
+
+// TestQueryTimeoutStopsASlowQuery tests that the database stops a statement
+// at the limit of the engine.
+func TestQueryTimeoutStopsASlowQuery(t *testing.T) {
+	if !available(t) {
+		t.Skip("no PostgreSQL available")
+	}
+
+	ctx := context.Background()
+	getenv := func(key string) string {
+		switch key {
+		case "DATABASE_URL":
+			return testEnvURL(t, "postgres")
+		case EnvKeyQueryTimeout:
+			return "50ms"
+		}
+		return ""
+	}
+
+	engine, err := NewEngine(ctx, getenv)
+	if err != nil {
+		t.Fatalf("NewEngine: %v", err)
+	}
+	defer func() { _ = engine.Close() }()
+
+	if _, err := engine.Pool().Exec(ctx, "SELECT pg_sleep(1)"); err == nil {
+		t.Fatal("pg_sleep: got nil, want a statement timeout error")
+	}
+}
+
+// TestNewEngineBadQueryTimeout tests that the engine rejects a value that is
+// no duration, a value of zero, a negative value, and a value below 1ms.
+func TestNewEngineBadQueryTimeout(t *testing.T) {
+	for _, value := range []string{"soon", "0s", "-1s", "500us"} {
+		t.Run(value, func(t *testing.T) {
+			engine, err := newTimeoutEngine(t, value)
+			if err == nil {
+				_ = engine.Close()
+				t.Fatalf("NewEngine with %q: got nil, want error", value)
+			}
+		})
 	}
 }
 
