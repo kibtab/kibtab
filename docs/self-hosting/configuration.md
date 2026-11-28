@@ -23,6 +23,7 @@ The instance reads each setting from the environment.
 | `KIBTAB_TABLES` | None | The tables in the registry. |
 | `KIBTAB_DB_MAX_CONNS` | The pool default | The largest number of connections. |
 | `KIBTAB_DB_MIN_CONNS` | The pool default | The smallest number of connections. |
+| `KIBTAB_DB_QUERY_TIMEOUT` | `30s` | The time limit for one query. |
 | `KIBTAB_AUDIT_RETENTION_DAYS` | `90` | The days to keep an audit row. |
 
 The instance holds one engine and one transport.
@@ -39,6 +40,7 @@ With a database set, an empty `KIBTAB_TABLES` gives an empty registry.
 The route `GET /v1/tables` then returns an empty list.
 
 An empty pool value uses the default of `pgx/v5`.
+An empty `KIBTAB_DB_QUERY_TIMEOUT` uses `30s`.
 An empty `KIBTAB_AUDIT_RETENTION_DAYS` uses `90`.
 An empty `PORT` uses `8080`.
 An empty `KIBTAB_HOST` uses `127.0.0.1`.
@@ -48,6 +50,8 @@ An empty `KIBTAB_HOST` uses `127.0.0.1`.
 A `PORT` that holds no number stops the instance at start.
 A `PORT` below `1` or above `65535` stops the instance at start.
 A pool size that holds no number stops the instance at start.
+A timeout value that holds no duration stops the instance at start.
+A timeout value below `1ms` stops the instance at start.
 A retention value that holds no number stops the instance at start.
 A retention value below `0` stops the instance at start.
 A `DATABASE_URL` that the database rejects stops the instance at start.
@@ -101,6 +105,18 @@ KIBTAB_DB_MIN_CONNS=4
 
 The instance opens a connection when a query arrives.
 The pool holds no more than `KIBTAB_DB_MAX_CONNS` connections.
+
+## The Query Timeout
+
+Set the time limit for one query.
+
+```bash
+KIBTAB_DB_QUERY_TIMEOUT=30s
+```
+
+The value uses the Go duration form. Use `500ms`, `30s`, or `2m`.
+The database stops a query at the limit.
+The route then returns status `500` with the code `internal_error`.
 
 ## The Audit
 

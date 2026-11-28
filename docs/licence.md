@@ -37,6 +37,17 @@ The licence asks for these things.
 * State the changes that the user made.
 * Keep the attribution notices in the notices file.
 
+## The Check
+
+The command `make licence-check` reads the licence and the scope.
+It fails when `LICENSE` holds no text from the Apache License 2.0.
+It fails when this guide misses the licence row or the scope row.
+It fails when a file names another licence and its folder holds no
+`LICENSE` of its own.
+
+The check holds no list of file names.
+A new file is covered when Kibtab wrote it.
+
 ## Open Core
 
 Kibtab is an open core project.

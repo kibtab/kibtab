@@ -51,13 +51,21 @@ Read [the architecture guide](../architecture.md) for the version check.
 
 ## A Query Is Slow
 
-The instance holds no query timeout at v1.0.0.
+The database stops one query at `KIBTAB_DB_QUERY_TIMEOUT`.
+The default is `30s`.
+The route returns status `500` with the code `internal_error`.
 A slow query holds one connection of the pool.
 The pool runs out when each connection is busy.
 Raise the largest size of the pool.
 
 ```bash
 KIBTAB_DB_MAX_CONNS=40
+```
+
+Raise the timeout when a large table needs more time.
+
+```bash
+KIBTAB_DB_QUERY_TIMEOUT=2m
 ```
 
 Add an index to a table when a query on it is slow.

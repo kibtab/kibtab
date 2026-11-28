@@ -222,7 +222,7 @@ This section holds no Kubernetes guide.
 * [x] Add the connection pool settings. Read them from the environment.
 * [x] Add the rate limit. Caddy sets the limit at the edge.
 * [x] Add the route `GET /metrics`. It uses the Prometheus text format.
-* [x] Set a timeout on each query.
+* [x] Set a timeout on each query. It uses `KIBTAB_DB_QUERY_TIMEOUT`.
 * [x] Add the metric labels. They are the route, the status, and the time.
 * [x] Add the load test. It uses `k6`.
 * [x] Add `docs/runbook.md`.
@@ -251,7 +251,8 @@ This release holds no horizontal scale.
       Read [the Go 1 compatibility document](https://go.dev/doc/go1compat).
 * [x] Write the migration guide for each earlier version.
       One guide holds the steps for each version.
-* [ ] Confirm the Apache License 2.0 covers every file that Kibtab wrote.
+* [x] Confirm the Apache License 2.0 covers every file that Kibtab wrote.
+      `make licence-check` holds the confirmation.
       The licence does not change at this version.
 * [ ] Sign the release artefact.
 * [ ] Publish the announcement.
@@ -263,8 +264,8 @@ This release adds no feature.
 
 ### Done When
 
-* [ ] The contract test suite passes against the frozen interface.
-* [ ] `docs/changelogs/v1.0.0.md` lists each change that breaks an interface
+* [x] The contract test suite passes against the frozen interface.
+* [x] `docs/changelogs/v1.0.0.md` lists each change that breaks an interface
       from v0.x.
 * [x] Each migration guide exists.
 

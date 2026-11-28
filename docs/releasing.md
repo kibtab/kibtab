@@ -27,7 +27,8 @@ Every release passes each check below.
 * `CGO_ENABLED=0 go vet ./...` reports no problem.
 * `CGO_ENABLED=0 go test ./...` passes.
 * `make cover-verify` passes.
-* `make docs-check` and `make notice-check` report no problem.
+* `make docs-check`, `make notice-check`, and `make licence-check`
+  report no problem.
 * Each package keeps [the Go 1 compatibility promise](compatibility.md).
 * The module has no dependency that needs a C compiler.
 * The code follows [the conventions guide](conventions.md).
