@@ -50,7 +50,7 @@ The plan in `plan.md` holds the scope for each version.
 | v0.7.0 | Audit and locking | [v0.7.0.md](changelogs/v0.7.0.md) |
 | v0.8.0 | Packaging | [v0.8.0.md](changelogs/v0.8.0.md) |
 | v0.9.0 | Hardening | [v0.9.0.md](changelogs/v0.9.0.md) |
-| v1.0.0 | Stable | Not written yet |
+| v1.0.0 | Stable | [v1.0.0.md](changelogs/v1.0.0.md) |
 | v1.1.0 to v1.9.0 | Growth | Not planned yet |
 | v2.0.0 and later | Breaking interface change | Not planned yet |
 

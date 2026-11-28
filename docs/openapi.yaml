@@ -2,10 +2,12 @@ openapi: 3.0.3
 
 info:
   title: Kibtab API
-  version: 0.7.0
+  version: 1.0.0
   description: >
     Kibtab turns a spreadsheet into a client for a relational database.
-    This file holds the REST interface of the HTTP transport at v0.7.0.
+    This file holds the REST interface of the HTTP transport at v1.0.0.
+    The REST paths and the JSON field names are frozen at v1.0.0.
+    A change to a path or to a field name needs a MAJOR version.
     The transport answers each request with one structured log line, and it
     sets the `X-Request-Id` response header. The CORS policy reflects the
     origin of an Office.js taskpane. A write reads the user from the

@@ -245,7 +245,7 @@ This release holds no horizontal scale.
 
 ### Scope
 
-* [ ] Freeze the REST paths and the JSON field names.
+* [x] Freeze the REST paths and the JSON field names.
 * [ ] Freeze the CLI flags and the exit codes.
 * [ ] Confirm the Go 1 compatibility promise for each package.
       Read [the Go 1 compatibility document](https://go.dev/doc/go1compat).
