@@ -47,6 +47,18 @@ Read [the fallback section](#fallback-behaviour) for that case.
 make test
 ```
 
+## Continuous Integration
+
+The CI workflow runs the build, the vet, and the tests.
+It needs no PostgreSQL.
+The integration tests skip when no database answers.
+The workflow does not run the coverage gate.
+
+Run `make check` before you open a pull request.
+The target starts the testing database and it enforces the floor.
+Read [the contributing guide](https://github.com/kibtab/kibtab/blob/main/CONTRIBUTING.md)
+for the pull request steps.
+
 ## PostgreSQL Testing
 
 The integration tests need a real PostgreSQL. The Makefile manages this

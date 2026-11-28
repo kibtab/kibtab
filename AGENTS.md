@@ -31,6 +31,8 @@ Read the linked document before you act. Do not work from this file alone.
 * Mark the box in the same commit as the work that it records.
 * Write the release note in `docs/changelogs/` in the same commit.
 * Name the version in `plan.md` and the MAJOR answer in the reply.
+* Run `make check`. It must pass before you give the commit message.
+  The target needs PostgreSQL or Docker. Read [the testing guide](docs/testing.md).
 * Give the commit message in a fenced block. Do not run the commit.
 * Wait for the user before you start the next change.
 
