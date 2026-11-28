@@ -247,9 +247,10 @@ This release holds no horizontal scale.
 
 * [x] Freeze the REST paths and the JSON field names.
 * [x] Freeze the CLI flags and the exit codes.
-* [ ] Confirm the Go 1 compatibility promise for each package.
+* [x] Confirm the Go 1 compatibility promise for each package.
       Read [the Go 1 compatibility document](https://go.dev/doc/go1compat).
-* [ ] Write the migration guide for each earlier version.
+* [x] Write the migration guide for each earlier version.
+      One guide holds the steps for each version.
 * [ ] Confirm the Apache License 2.0 covers every file that Kibtab wrote.
       The licence does not change at this version.
 * [ ] Sign the release artefact.
@@ -265,7 +266,7 @@ This release adds no feature.
 * [ ] The contract test suite passes against the frozen interface.
 * [ ] `docs/changelogs/v1.0.0.md` lists each change that breaks an interface
       from v0.x.
-* [ ] Each migration guide exists.
+* [x] Each migration guide exists.
 
 ## 12. Releases After v1.0.0
 

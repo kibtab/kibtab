@@ -15,9 +15,11 @@ It rejects a write from an old client.
 | [Agent Context](https://github.com/kibtab/kibtab/blob/main/AGENTS.md) | The working agreement for AI coding agents. |
 | [Install](install.md) | The install steps for a binary or a source build. |
 | [The command](cli.md) | The flags, the arguments, and the exit codes. |
+| [Migration](migration.md) | The steps to move to a new version. |
 | [Self-hosting](self-hosting/README.md) | The section for running Kibtab on a server. |
 | [Architecture](architecture.md) | The layers, the ports, and the extension steps. |
 | [Conventions](conventions.md) | The code, the documentation, and the scope rules. |
+| [Compatibility](compatibility.md) | The Go 1 promise for each package. |
 | [STE100 Technical Names](ste100/index.md) | The approved technical names for Kibtab. |
 | [Testing](testing.md) | The kinds of test and the coverage rules. |
 | [Releasing](releasing.md) | The version number, the gate, and the release steps. |
@@ -116,7 +118,9 @@ Each guide owns one task. Do not copy a step into a second file.
 | [self-hosting/upgrade.md](self-hosting/upgrade.md) | The steps to update a running install. |
 | [self-hosting/backup-restore.md](self-hosting/backup-restore.md) | The steps to save and to restore the data. |
 | [self-hosting/troubleshooting.md](self-hosting/troubleshooting.md) | The steps to diagnose a fault. |
+| [migration.md](migration.md) | The steps to move to a new version. |
 | [architecture.md](architecture.md) | The layers, the ports, and the extension steps. |
+| [compatibility.md](compatibility.md) | The Go 1 promise for each package. |
 | [conventions.md](conventions.md) | The code, the documentation, and the scope rules. |
 | [ste100/index.md](ste100/index.md) | The approved Technical Names for Kibtab. |
 | [testing.md](testing.md) | The kinds of test and the coverage rules. |
@@ -136,8 +140,10 @@ Each entry below is the front page of its guide. Start a read there.
 
 install
 self-hosting/README
+migration
 architecture
 conventions
+compatibility
 ste100/index
 testing
 releasing

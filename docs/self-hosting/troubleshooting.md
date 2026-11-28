@@ -37,8 +37,9 @@ Read [the configuration guide](configuration.md) for the variable.
 docker compose logs kibtab
 ```
 
-The instance exits when a chosen adapter has no package.
-Check the value of `KIBTAB_ENGINE`.
+The instance starts with no database when `DATABASE_URL` is empty.
+The routes under `/v1/` then answer no request.
+Check the value of `DATABASE_URL`.
 
 ## The Route Returns A Conflict
 
@@ -48,21 +49,19 @@ Reload the row in the client.
 
 Read [the architecture guide](../architecture.md) for the version check.
 
-## The Query Times Out
+## A Query Is Slow
 
-The timeout of the instance sits above the timeout of the proxy.
-Set the timeout of the instance below the timeout of the proxy.
-
-```bash
-KIBTAB_DB_QUERY_TIMEOUT=5s
-```
-
-The pool runs out when the load holds each connection.
-Raise the size of the pool.
+The instance holds no query timeout at v1.0.0.
+A slow query holds one connection of the pool.
+The pool runs out when each connection is busy.
+Raise the largest size of the pool.
 
 ```bash
 KIBTAB_DB_MAX_CONNS=40
 ```
+
+Add an index to a table when a query on it is slow.
+Read [the configuration guide](configuration.md) for each pool setting.
 
 ## Caddy Holds No Certificate
 
@@ -79,7 +78,7 @@ docker compose logs caddy
 
 A change to a REST path, a JSON field name, or a CLI flag needs a MAJOR
 version.
-Read the migration guide for your version.
+Read [the migration guide](../migration.md) for the steps.
 Read the version of the running instance.
 
 ```bash

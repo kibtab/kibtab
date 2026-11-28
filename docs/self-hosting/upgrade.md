@@ -65,20 +65,10 @@ curl localhost:8080/healthz
 
 ## Upgrade Across A Major Version
 
-Read the migration guide for each step.
 A change to a REST path, a JSON field name, or a CLI flag needs a MAJOR
 version.
-
-1. Read the migration guide for your version.
-2. Take a backup.
-3. Run the instance once with the new binary.
-4. Rebuild the client with the taskpane of the new version.
-5. Check one table in the database.
-
-```bash
-kibtab migrate --check
-kibtab migrate --apply
-```
+Read [the migration guide](../migration.md) for the steps of each version.
+Read the release file of the target version for the one step that it adds.
 
 ## Roll Back
 

@@ -25,6 +25,7 @@ The file `docker-compose.yml` starts the three services.
 | [troubleshooting.md](troubleshooting.md) | The steps to diagnose a fault. |
 
 Read [the install guide](../install.md) for a binary install.
+Read [the migration guide](../migration.md) to move to a new version.
 Read [the architecture guide](../architecture.md) for the design.
 The runbook arrives at v0.9.0. Read `docs/runbook.md` after that release.
 
