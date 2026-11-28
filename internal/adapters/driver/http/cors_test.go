@@ -3,6 +3,7 @@ package http
 import (
 	nethttp "net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -20,6 +21,8 @@ func TestCORSPreflight(t *testing.T) {
 		discardLogger())
 	request := httptest.NewRequest(nethttp.MethodOptions, "/v1/tables", nil)
 	request.Header.Set("Origin", "https://localhost:3000")
+	request.Header.Set("Access-Control-Request-Headers",
+		"content-type, x-kibtab-user")
 	recorder := httptest.NewRecorder()
 
 	handler.ServeHTTP(recorder, request)
@@ -31,7 +34,19 @@ func TestCORSPreflight(t *testing.T) {
 	checkHeader(t, recorder, "Access-Control-Allow-Origin",
 		"https://localhost:3000")
 	checkHeader(t, recorder, "Access-Control-Allow-Methods", corsMethods)
-	checkHeader(t, recorder, "Access-Control-Allow-Headers", corsHeaders)
+	checkHeader(t, recorder, "Access-Control-Allow-Headers",
+		strings.Join(corsHeaders, ", "))
+}
+
+// TestCORSAllowsTheUserHeader tests that the policy allows each header of a
+// write. A browser drops a request when the list misses one header.
+func TestCORSAllowsTheUserHeader(t *testing.T) {
+	allowed := strings.ToLower(strings.Join(corsHeaders, ", "))
+	for _, name := range []string{"content-type", "x-kibtab-user"} {
+		if !strings.Contains(allowed, name) {
+			t.Fatalf("Access-Control-Allow-Headers misses %q: %q", name, allowed)
+		}
+	}
 }
 
 func TestCORSRequestWithOrigin(t *testing.T) {
