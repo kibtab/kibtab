@@ -14,7 +14,7 @@ CHANGELOG_URL_BASE := https://github.com/kibtab/kibtab/blob/main/docs/changelogs
         vet lint fmt tidy watch release-test release-check snapshot \
         bench bench-all bench-save bench-compare \
         profile-cpu profile-trace \
-        docs-check notice-check docs-deps docs-serve check \
+        docs-check notice-check licence-check docs-deps docs-serve check \
         tag clean tools \
         postgres-start postgres-stop postgres-status
 
@@ -194,6 +194,9 @@ docs-serve: docs-deps ## Build the docs and serve them at localhost:8000
 notice-check: ## Compare go.mod with the dependency table in the notices
 	python3 scripts/notice-check.py
 
+licence-check: ## Check that the licence covers each file that Kibtab wrote
+	python3 scripts/licence-check.py
+
 .PHONY: client-build kibtab-build client-zip client-clean build-client
 
 client-zip: ## Zip the client build output as kibtab-taskpane.zip
@@ -202,7 +205,7 @@ client-zip: ## Zip the client build output as kibtab-taskpane.zip
 client-clean: ## Remove client build artefacts
 	cd client/excel && rm -rf dist node_modules pnpm-lock.yaml && rm -f ../../kibtab-taskpane.zip
 
-check: build vet cover-verify docs-check notice-check ## Run every gate before a commit
+check: build vet cover-verify docs-check notice-check licence-check ## Run every gate before a commit
 
 release-test: ## Dry-run the release: build every target into dist/ (no upload)
 	$(MAKE) build
