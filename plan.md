@@ -83,12 +83,6 @@ Implemented, see [v0.2.0 changelog](docs/changelogs/v0.2.0.md).
 This release holds no PostgreSQL.
 This release holds no HTTP.
 
-### Done When
-
-* [x] `CGO_ENABLED=0 go test ./internal/core/...` passes with no database.
-* [x] The CI step finds no driver import in `internal/core/`.
-* [x] `docs/changelogs/v0.2.0.md` exists.
-
 ## 4. Release v0.3.0 - PostgreSQL Adapter
 
 **Goal:** Kibtab reads and writes rows in PostgreSQL.
@@ -100,14 +94,6 @@ Implemented, see [v0.3.0 changelog](docs/changelogs/v0.3.0.md).
 ### Out Of Scope
 
 This release holds no cell write path.
-
-### Done When
-
-* [x] The integration test writes a row and reads it back.
-* [x] A second start runs the migrations again with no error.
-* [x] No query in the adapter uses a string concatenation for a value.
-* [x] `make notice-check` passes.
-* [x] `docs/changelogs/v0.3.0.md` exists.
 
 ## 5. Release v0.4.0 - Write Path
 
@@ -122,12 +108,6 @@ Implemented, see [v0.4.0 changelog](docs/changelogs/v0.4.0.md).
 This release holds no audit log.
 This release holds no REST API.
 
-### Done When
-
-* [x] The race test passes. One write wins.
-* [x] The rollback test passes. The other groups stay.
-* [x] `docs/changelogs/v0.4.0.md` exists.
-
 ## 6. Release v0.5.0 - HTTP API
 
 **Goal:** A client can read and write over REST.
@@ -139,14 +119,6 @@ Implemented, see [v0.5.0 changelog](docs/changelogs/v0.5.0.md).
 ### Out Of Scope
 
 This release holds no Office.js taskpane.
-
-### Done When
-
-* [x] Each route has a passing contract test.
-* [x] The OpenAPI file matches each handler.
-* [x] `make cover-verify` reports 100% for the whole module.
-* [x] A change that lowers the coverage fails the gate.
-* [x] `docs/changelogs/v0.5.0.md` exists.
 
 ## 7. Release v0.6.0 - Office.js Client
 
@@ -161,12 +133,6 @@ Implemented, see [v0.6.0 changelog](docs/changelogs/v0.6.0.md).
 This release holds no Google Sheets code.
 This release holds no store submission.
 
-### Done When
-
-* [ ] A manual test edits a cell in Excel. `psql` shows the new value.
-* [x] The build produces the `kibtab-taskpane.zip` file.
-* [x] `docs/changelogs/v0.6.0.md` exists.
-
 ## 8. Release v0.7.0 - Audit And Locking
 
 **Goal:** Kibtab records each change and it blocks a stale write.
@@ -178,12 +144,6 @@ Implemented, see [v0.7.0 changelog](docs/changelogs/v0.7.0.md).
 ### Out Of Scope
 
 This release holds no export of an audit row.
-
-### Done When
-
-* [x] The test writes a cell and finds the audit row.
-* [x] A stale write returns the conflict code. It writes nothing.
-* [x] `docs/changelogs/v0.7.0.md` exists.
 
 ## 9. Release v0.8.0 - Packaging
 
@@ -198,46 +158,17 @@ Implemented, see [v0.8.0 changelog](docs/changelogs/v0.8.0.md).
 The default job does not push an image to a registry.
 This section holds no Kubernetes guide.
 
-### Done When
-
-* [x] `goreleaser check` passes.
-* [x] A dry run produces an archive for each target.
-* [x] The image starts and answers the health check.
-* [x] `ldd` reports no dynamic library for the Linux binary.
-* [x] A unit test reads each deploy file. It needs no Docker.
-* [x] The end-to-end test writes a row through the stack.
-* [x] The image test checks the container itself.
-* [x] The release test runs the binary behind Caddy.
-* [x] `docs/changelogs/v0.8.0.md` exists.
-
 ## 10. Release v0.9.0 - Hardening
 
 **Goal:** The instance survives load and it reports its health.
 
 ### Scope
 
-* [x] Make `make test` reach 100% coverage. It starts the database.
-* [x] Reuse a database that already answers on the test port.
-* [x] Start the database in each coverage target.
-* [x] Add the connection pool settings. Read them from the environment.
-* [x] Add the rate limit. Caddy sets the limit at the edge.
-* [x] Add the route `GET /metrics`. It uses the Prometheus text format.
-* [x] Set a timeout on each query. It uses `KIBTAB_DB_QUERY_TIMEOUT`.
-* [x] Add the metric labels. They are the route, the status, and the time.
-* [x] Add the load test. It uses `k6`.
-* [x] Add `docs/runbook.md`.
-* [x] Add the row for the metrics library to
-      `docs/THIRD_PARTY_NOTICES.md`.
+Implemented, see [v0.9.0 changelog](docs/changelogs/v0.9.0.md).
 
 ### Out Of Scope
 
 This release holds no horizontal scale.
-
-### Done When
-
-* [x] The load test shows no error at the target rate.
-* [x] The metrics route shows the query count and the error count.
-* [x] `docs/changelogs/v0.9.0.md` exists.
 
 ## 11. Release v1.0.0 - Stable
 
@@ -267,6 +198,8 @@ This release adds no feature.
 * [x] The contract test suite passes against the frozen interface.
 * [x] `docs/changelogs/v1.0.0.md` lists each change that breaks an interface
       from v0.x.
+* [ ] The Office.js client passes the Windows test in section 15.
+      The release waits for that machine.
 * [x] Each migration guide exists.
 
 ## 12. Releases After v1.0.0
@@ -352,3 +285,19 @@ The boxes stay open until the work starts.
 
 A release is done when each check in [the releasing guide](docs/releasing.md)
 passes. Read that guide before you tag a release.
+
+## 15. Deferred Work
+
+The work below waits for a machine that the repository does not test.
+Start the first item when development continues on a Windows machine.
+
+### The Office.js Client On Windows
+
+* [ ] Load `manifest.xml` in Microsoft Excel on Windows.
+* [ ] Edit a cell in the taskpane. `psql` shows the new value.
+* [ ] Edit one cell from two taskpanes. The second write gets the conflict
+      code and the message.
+
+The repository tests the client build on Linux.
+It tests no Office.js host, because the host needs Windows and Excel.
+Read [the v0.6.0 changelog](docs/changelogs/v0.6.0.md) for the client.
