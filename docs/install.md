@@ -25,7 +25,7 @@ Add that path to `PATH` before you run `kibtab`.
 
 ```bash
 export PATH="$(go env GOPATH)/bin:$PATH"
-kibtab --version
+command -v kibtab
 ```
 
 ## Install A Release Archive
@@ -94,12 +94,20 @@ The integration tests need a PostgreSQL container.
 
 ## Check The Install
 
+Start the instance in one terminal.
+
 ```bash
-kibtab --version
+kibtab
+```
+
+Read the health route in a second terminal.
+
+```bash
 curl localhost:8080/healthz
 ```
 
 The health route returns the status and the version.
+Read [the command guide](cli.md) for the exit codes.
 
 ## Next Steps
 

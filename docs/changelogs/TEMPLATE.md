@@ -35,10 +35,10 @@ None.
 1. <The first step for a user.>
 2. <The next step.>
 
-Run this command before you start the new engine.
+Read the version of the running instance before you start the new one.
 
 ```bash
-kibtab --version
+curl localhost:8080/healthz
 ```
 
 Read the migration guide before you upgrade across a MAJOR version.

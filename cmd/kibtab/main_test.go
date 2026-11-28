@@ -416,6 +416,9 @@ func TestMainProvesTheWiringExitsOnAServeFailure(t *testing.T) {
 	t.Cleanup(func() { exit = original })
 
 	t.Setenv("PORT", "http")
+	originalArgs := os.Args
+	os.Args = []string{"kibtab"}
+	t.Cleanup(func() { os.Args = originalArgs })
 	main()
 
 	if code != 1 {

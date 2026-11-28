@@ -24,10 +24,10 @@ ls docs/changelogs/
 Take a backup before each upgrade.
 Read [the backup guide](backup-restore.md) for the steps.
 
-Check the new version before the change.
+Read the version of the running instance before the change.
 
 ```bash
-kibtab --version
+curl localhost:8080/healthz
 ```
 
 ## Upgrade With Docker

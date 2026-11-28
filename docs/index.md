@@ -14,6 +14,7 @@ It rejects a write from an old client.
 | [Plan](https://github.com/kibtab/kibtab/blob/main/plan.md) | The release plan. It splits the work by version. |
 | [Agent Context](https://github.com/kibtab/kibtab/blob/main/AGENTS.md) | The working agreement for AI coding agents. |
 | [Install](install.md) | The install steps for a binary or a source build. |
+| [The command](cli.md) | The flags, the arguments, and the exit codes. |
 | [Self-hosting](self-hosting/README.md) | The section for running Kibtab on a server. |
 | [Architecture](architecture.md) | The layers, the ports, and the extension steps. |
 | [Conventions](conventions.md) | The code, the documentation, and the scope rules. |

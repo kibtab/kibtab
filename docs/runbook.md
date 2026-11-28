@@ -56,9 +56,6 @@ The audit retention job runs every 24 hours and removes audit rows older than
 ```bash
 # Check retention settings
 curl https://localhost:8080/metrics | grep kibtab_audit
-
-# Manually run retention
-kibtab prune-audit
 ```
 
 ### Metrics Monitoring
@@ -118,6 +115,6 @@ curl http://localhost:8080/metrics
 # Check retention days
 echo $KIBTAB_AUDIT_RETENTION_DAYS
 
-# Manually prune old audit rows
-kibtab prune-audit
+# Read the retention log line
+docker compose logs kibtab | grep "audit retention"
 ```

@@ -80,9 +80,10 @@ docker compose logs caddy
 A change to a REST path, a JSON field name, or a CLI flag needs a MAJOR
 version.
 Read the migration guide for your version.
+Read the version of the running instance.
 
 ```bash
-kibtab --version
+curl localhost:8080/healthz
 ```
 
 ## Check The Metrics

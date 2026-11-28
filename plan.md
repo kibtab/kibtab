@@ -246,7 +246,7 @@ This release holds no horizontal scale.
 ### Scope
 
 * [x] Freeze the REST paths and the JSON field names.
-* [ ] Freeze the CLI flags and the exit codes.
+* [x] Freeze the CLI flags and the exit codes.
 * [ ] Confirm the Go 1 compatibility promise for each package.
       Read [the Go 1 compatibility document](https://go.dev/doc/go1compat).
 * [ ] Write the migration guide for each earlier version.
@@ -254,7 +254,7 @@ This release holds no horizontal scale.
       The licence does not change at this version.
 * [ ] Sign the release artefact.
 * [ ] Publish the announcement.
-* [ ] Add the contract test suite. It runs against the frozen interface.
+* [x] Add the contract test suite. It runs against the frozen interface.
 
 ### Out Of Scope
 

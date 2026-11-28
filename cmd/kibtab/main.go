@@ -7,6 +7,9 @@
 // DATABASE_URL for the database. Release v0.3.0 connects to the database.
 // It reads the address,
 // it creates the PostgreSQL engine, and it runs the migrations at start.
+//
+// The command line interface is frozen at v1.0.0. The command holds no
+// flag. An argument is a fault, so the command exits with code 1.
 package main
 
 import (
@@ -211,6 +214,11 @@ var serve = http.Serve
 var exit = os.Exit
 
 func main() {
+	if len(os.Args) > 1 {
+		log.Printf("kibtab takes no argument, got %q", os.Args[1])
+		exit(1)
+		return
+	}
 	if err := run(os.Getenv, os.Stderr); err != nil {
 		log.Printf("serve: %v", err)
 		exit(1)
