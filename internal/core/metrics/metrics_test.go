@@ -70,6 +70,9 @@ func TestTrackMetricsDoesNotPanic(t *testing.T) {
 	if recorder.Code != http.StatusOK {
 		t.Fatalf("expected StatusOK from wrapped handler, got %d", recorder.Code)
 	}
+	if m.requestsTotal != 1 {
+		t.Fatalf("expected one count for one request, got %d", m.requestsTotal)
+	}
 }
 
 func TestWriteMetricsReturnsOK(t *testing.T) {

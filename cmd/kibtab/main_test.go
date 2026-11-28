@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kibtab/kibtab/internal/core/ports"
 	"github.com/kibtab/kibtab/internal/core/metrics"
+	"github.com/kibtab/kibtab/internal/core/ports"
 )
 
 func TestHealthzAnswersWithStatusAndVersion(t *testing.T) {
@@ -723,6 +723,9 @@ func TestMetricsEndpoint(t *testing.T) {
 	}
 	if !strings.Contains(body, "kibtab_requests") {
 		t.Fatalf("metrics: expected 'kibtab_requests' in output, got: %s", body)
+	}
+	if want := "kibtab_requests_total 1\n"; body != want {
+		t.Fatalf("metrics: got %q, want %q", body, want)
 	}
 }
 

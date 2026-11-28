@@ -26,9 +26,9 @@ import (
 
 	"github.com/kibtab/kibtab/internal/adapters/driven/postgres"
 	driverhttp "github.com/kibtab/kibtab/internal/adapters/driver/http"
+	"github.com/kibtab/kibtab/internal/core/metrics"
 	"github.com/kibtab/kibtab/internal/core/ports"
 	"github.com/kibtab/kibtab/internal/core/services"
-	"github.com/kibtab/kibtab/internal/core/metrics"
 )
 
 // version is the Kibtab version. The plan in plan.md holds the releases.
@@ -64,7 +64,6 @@ func metricsHandler(m *metrics.Metrics) http.HandlerFunc {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		m.IncrRequestsByRoute(r.URL.Path, "/metrics")
 		m.IncrRequestsTotal()
 		m.WriteMetrics(w)
 	}

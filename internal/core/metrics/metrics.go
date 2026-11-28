@@ -45,7 +45,6 @@ func (m *Metrics) ObserveRequestLatency(d time.Duration) {
 // TrackMetrics returns a middleware that tracks request metrics.
 func TrackMetrics(next http.Handler, m *Metrics) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		m.IncrRequestsTotal()
 		m.IncrRequestsByRoute(r.URL.Path, "/metrics")
 		start := time.Now()
 		next.ServeHTTP(w, r)
@@ -60,5 +59,6 @@ func (m *Metrics) WriteMetrics(w http.ResponseWriter) {
 	defer m.mu.Unlock()
 
 	w.Header().Set("Content-Type", "text/plain")
-	w.Write([]byte("kibtab_requests_total " + strconv.FormatInt(m.requestsTotal, 10) + "\n"))
+	_, _ = w.Write([]byte("kibtab_requests_total " +
+		strconv.FormatInt(m.requestsTotal, 10) + "\n"))
 }
