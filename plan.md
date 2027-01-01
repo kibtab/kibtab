@@ -1,303 +1,501 @@
-# Kibtab Implementation Plan
+# PLAN
 
-Version 0.0.0-plan. This document holds the plan for Kibtab.
-It splits the work into releases.
-Each release has one version number.
-The version number follows semantic versioning.
+Kibtab turns a spreadsheet into a client for a PostgreSQL database. Releases
+v0.1.0 to v0.9.0 shipped. v1.0.0 freezes the REST and CLI interface but still
+needs the signed artefact and the announcement. The next priority is a Windows
+machine that runs both the binary and Excel, then a Windows client with a
+separate server, the admin backup, then Caddy. Risks: a write race loses data,
+a large table slows the page, Caddy holds a certificate rate limit, a
+dependency needs CGO, and the interface changes after v1.0.0. The quality gate
+is `make check`.
 
-Read the sections in order.
-Do not start work on a later release before the earlier release works.
+## v0.1.0
 
-## How To Use This Plan
+### feat: Start the instance and answer a health check
 
-Every task in this plan is a markdown check box.
-A check box holds work that is not done.
+Files:
+- create `cmd/kibtab/main.go`
+- create `docs/install.md`
 
-* Mark a box with `- [x]` when the code and the release note exist.
-* Never mark a box done before the code compiles and the test passes.
-* Remove the checked boxes when the changelog for the version states each
-  item and each deliverable exists.
-* Put one line in the place of the boxes.
+- [x] Implemented, see the [v0.1.0 changelog](docs/changelogs/v0.1.0.md).
 
-```markdown
-Implemented, see [vX.Y.Z changelog](docs/changelogs/vX.Y.Z.md).
-```
+## v0.2.0
 
-The plan holds no status field.
-The check box holds the status of open work.
-The replacement line holds the status of a shipped release.
+### feat: Add the domain and the ports
 
-Each release needs a file at `docs/changelogs/vX.Y.Z.md`.
-The format is in `docs/changelogs/README.md`.
-The template is in `docs/changelogs/TEMPLATE.md`.
+Files:
+- create `internal/core/domain/doc.go`
+- create `internal/core/ports/doc.go`
+- create `docs/architecture.md`
 
-## 1. Release Milestones
+- [x] Implemented, see the [v0.2.0 changelog](docs/changelogs/v0.2.0.md).
 
-This plan holds the work, not the rules.
-The rules live in [the contributing guide](CONTRIBUTING.md).
-The gate for a release lives in [the releasing guide](docs/releasing.md).
+## v0.3.0
 
-| Version | Theme | Result |
-| --- | --- | --- |
-| v0.1.0 | Skeleton | Kibtab starts. It answers a health check. |
-| v0.2.0 | Domain and ports | The pure Go logic exists. It has tests. |
-| v0.3.0 | PostgreSQL adapter | Kibtab reads and writes rows. |
-| v0.4.0 | Write path | A cell change writes in a transaction. |
-| v0.5.0 | HTTP API | A client reads and writes over REST. |
-| v0.6.0 | Office.js client | A user edits a cell in Excel. |
-| v0.7.0 | Audit and locking | Kibtab records each change. It blocks a stale write. |
-| v0.8.0 | Packaging | GoReleaser ships binaries. Air runs the instance. |
-| v0.9.0 | Hardening | The instance survives load. It reports its health. |
-| v1.0.0 | Stable | The interface freezes. |
-| v1.1.0 and later | Growth | New adapters and new features. |
+### feat: Add the PostgreSQL adapter
 
-Every version keeps the Go 1 compatibility promise.
-Read [the Go 1 compatibility document](https://go.dev/doc/go1compat)
-before you change the code.
-Code that builds on Go 1.22 keeps building on each later release.
-The [conventions guide](docs/conventions.md) holds each rule for the code.
+Files:
+- create `internal/adapters/driven/postgres/engine.go`
+- create `internal/adapters/driven/postgres/row_repository.go`
 
-## 2. Release v0.1.0 - Skeleton
+- [x] Implemented, see the [v0.3.0 changelog](docs/changelogs/v0.3.0.md).
 
-**Goal:** Kibtab starts and it answers a health check.
+## v0.4.0
 
-### Scope
+### feat: Add the write path
 
-Implemented, see [v0.1.0 changelog](docs/changelogs/v0.1.0.md).
+Files:
+- create `internal/core/services/sync.go`
+- create `internal/core/domain/cell_delta.go`
 
-### Out Of Scope
+- [x] Implemented, see the [v0.4.0 changelog](docs/changelogs/v0.4.0.md).
 
-This release holds no database access.
-This release holds no write path.
+## v0.5.0
 
-## 3. Release v0.2.0 - Domain And Ports
+### feat: Add the HTTP API
 
-**Goal:** The pure domain exists and it has tests.
+Files:
+- create `internal/adapters/driver/http/handler.go`
+- create `docs/openapi.yaml`
 
-### Scope
+- [x] Implemented, see the [v0.5.0 changelog](docs/changelogs/v0.5.0.md).
 
-Implemented, see [v0.2.0 changelog](docs/changelogs/v0.2.0.md).
+## v0.6.0
 
-### Out Of Scope
+### feat: Add the Office.js client
 
-This release holds no PostgreSQL.
-This release holds no HTTP.
+Files:
+- create `client/excel/src/index.ts`
+- create `client/excel/manifest.xml`
 
-## 4. Release v0.3.0 - PostgreSQL Adapter
+- [x] Implemented, see the [v0.6.0 changelog](docs/changelogs/v0.6.0.md).
 
-**Goal:** Kibtab reads and writes rows in PostgreSQL.
+## v0.7.0
 
-### Scope
+### feat: Add the audit and the locking
 
-Implemented, see [v0.3.0 changelog](docs/changelogs/v0.3.0.md).
+Files:
+- create `internal/adapters/driver/http/audit.go`
+- create `internal/core/domain/conflict_error.go`
 
-### Out Of Scope
+- [x] Implemented, see the [v0.7.0 changelog](docs/changelogs/v0.7.0.md).
 
-This release holds no cell write path.
+## v0.8.0
 
-## 5. Release v0.4.0 - Write Path
+### feat: Package the release
 
-**Goal:** A cell change writes to the database in a transaction.
+Files:
+- create `docker-compose.yml`
+- create `Caddyfile`
+- create `.goreleaser.yaml`
+- create `docs/self-hosting/README.md`
 
-### Scope
+- [x] Implemented, see the [v0.8.0 changelog](docs/changelogs/v0.8.0.md).
 
-Implemented, see [v0.4.0 changelog](docs/changelogs/v0.4.0.md).
+## v0.9.0
 
-### Out Of Scope
+### feat: Harden the instance
 
-This release holds no audit log.
-This release holds no REST API.
+Files:
+- create `docs/runbook.md`
 
-## 6. Release v0.5.0 - HTTP API
+- [x] Implemented, see the [v0.9.0 changelog](docs/changelogs/v0.9.0.md).
 
-**Goal:** A client can read and write over REST.
+## v1.0.0
 
-### Scope
+### feat: Freeze the public interface
 
-Implemented, see [v0.5.0 changelog](docs/changelogs/v0.5.0.md).
+Files:
+- edit `docs/openapi.yaml`
+- edit `docs/compatibility.md`
+- edit `docs/migration.md`
+- edit `docs/cli.md`
 
-### Out Of Scope
+- [x] Freeze the REST paths and the JSON field names.
+- [x] Freeze the CLI flags and the exit codes.
+- [x] Confirm the Go 1 compatibility promise for each package. Read the
+      Go 1 compatibility document before you change the code.
+- [x] Write the migration guide for each earlier version. One guide holds
+      the steps for each version.
+- [x] Confirm the Apache License 2.0 covers every file that Kibtab wrote.
+      `make licence-check` holds the confirmation. The licence does not
+      change at this version.
+- [x] Add the contract test suite. It runs against the frozen interface.
+- [x] The contract test suite passes against the frozen interface.
+- [x] `docs/changelogs/v1.0.0.md` lists each change that breaks an
+      interface from v0.x.
+- [x] Each migration guide exists.
 
-This release holds no Office.js taskpane.
+### chore: Close the v1.0.0 release
 
-## 7. Release v0.6.0 - Office.js Client
+Files:
+- edit `docs/changelogs/v1.0.0.md`
+- edit `.goreleaser.yaml`
+
+- [ ] Sign the release artefact.
+- [ ] Publish the announcement.
+- [ ] The release waits for the top-priority Windows e2e verification in
+      v1.1.0. The v1.0.0 announcement goes out after that feature passes.
 
-**Goal:** A user edits a cell in Excel and Kibtab stores it.
+## v1.1.0
 
-### Scope
+The top priority is a Windows device that runs both the kibtab binary and
+Excel. The same device is the client and the server. Running this first shows
+that a cell change in Excel is stored in PostgreSQL end to end. The repository
+cannot test an Office.js host on Linux, because the host needs Windows and
+Excel. Each item below depends on a real Windows machine.
+
+### feat(client-excel): Load the taskpane on the host Windows device
+
+The Windows device runs the kibtab binary from `cmd/kibtab` and Excel from
+`client/excel`. The taskpane reaches the instance on the loopback address.
+
+Files:
+- edit `client/excel/manifest.xml`
+- edit `client/excel/src/index.ts`
+- edit `cmd/kibtab/main.go`
+
+- [ ] Start the instance with `cmd/kibtab` on the Windows device. The health
+      route answers on the loopback address.
+- [ ] Load `manifest.xml` in Microsoft Excel on the same Windows device.
+- [ ] The taskpane connects to the taskpane URL on the loopback address.
+- [ ] Note that the repository tests no Office.js host, because the host
+      needs Windows and Excel.
+
+### feat(client-excel): Verify a cell edit is stored on the same device
+
+Files:
+- edit `client/excel/src/index.ts`
+- edit `internal/adapters/driver/http/cells.go`
+
+- [ ] Edit a cell in the taskpane. `psql` shows the new value on the same
+      device.
+- [ ] Edit one cell from two taskpanes. The second write gets the conflict
+      code and the message.
+- [ ] Close Excel and reopen the taskpane. The stored value is still there.
+
+### docs: Add the same-device Windows e2e guide
+
+Files:
+- create `docs/windows-e2e.md`
+- edit `docs/index.md`
+
+Check: make docs-check
+
+- [ ] Write the guide that runs the kibtab binary and Excel on one Windows
+      device.
+- [ ] Link the guide from the docs index.
+
+## v1.2.0
+
+A Windows device is the client. A separate device runs the kibtab binary as
+the server. The Go build abstracts the difference between Windows, macOS, and
+Linux servers, so the same binary runs on each platform.
+
+### feat(build): Ship the instance for Windows, macOS, and Linux
+
+The release archive lists the three targets. Confirm each one works as a
+server that the Windows client reaches over the network.
+
+Files:
+- edit `.goreleaser.yaml`
+- edit `cmd/kibtab/main.go`
+- edit `docs/releasing.md`
+
+- [ ] Confirm the release archive builds for Windows, macOS, and Linux with
+      `CGO_ENABLED=0`.
+- [ ] Run the instance binary as a server on a separate Windows, macOS, or
+      Linux device.
+- [ ] Let the Windows Excel client reach the server over the network.
+- [ ] Keep no platform-specific code. Go abstracts the difference between
+      the devices.
+
+### docs: Add the cross-platform client and server guide
+
+Files:
+- create `docs/self-hosting/cross-platform.md`
+- edit `docs/self-hosting/README.md`
+- edit `docs/index.md`
+
+Check: make docs-check
+
+- [ ] Write the guide that runs the Office.js client on Windows and the server
+      on a separate device.
+- [ ] Document the platform differences that the Go build abstracts.
+- [ ] Link the guide from the self-hosting index.
+- [ ] Link the guide from the docs index.
+
+## v1.3.0
+
+The admin backup lets a user try Kibtab with real spreadsheet data. The admin
+logs in and sets the folder that the backup reads. The initial format batch
+keeps only the spreadsheet formats. The ODF format stays out of the batch, as
+a lower-priority item.
+
+### feat(admin): Add the backup interface with a login
+
+Files:
+- create `internal/core/ports/backup_service.go`
+- create `internal/core/services/backup.go`
+- create `internal/core/services/backup_test.go`
+- create `internal/adapters/driver/http/admin.go`
+- create `internal/adapters/driver/http/admin_test.go`
+- edit `internal/adapters/driver/http/handler.go`
+- edit `cmd/kibtab/main.go`
+- edit `docs/openapi.yaml`
+- edit `docs/self-hosting/configuration.md`
+
+Check: make check
 
-Implemented, see [v0.6.0 changelog](docs/changelogs/v0.6.0.md).
+- [ ] Add a login route for the admin interface. It writes a signed session
+      cookie.
+- [ ] Add a route that sets the folder that the backup reads.
+- [ ] Add a route that starts a backup of the folder.
+- [ ] Add the backup service in the core. It scans the folder for files.
+- [ ] Reject a file whose extension is not a spreadsheet format.
+- [ ] Add a test for the folder scan and a test for the login route.
+- [ ] Name the admin and backup settings in the configuration guide.
+- [ ] Define the admin and backup routes in the REST interface.
 
-### Out Of Scope
+### feat(admin): Back up only the spreadsheet formats
 
-This release holds no Google Sheets code.
-This release holds no store submission.
+The initial batch holds the common spreadsheet formats. It leaves the ODF
+format for a later, lower-priority item.
 
-## 8. Release v0.7.0 - Audit And Locking
+Files:
+- edit `internal/core/services/backup.go`
+- edit `internal/core/services/backup_test.go`
+- edit `docs/self-hosting/configuration.md`
 
-**Goal:** Kibtab records each change and it blocks a stale write.
+Check: make check
 
-### Scope
+- [ ] Keep only the spreadsheet formats when the backup runs. The initial
+      formats are .xlsx, .xlsm, .xls, and .csv.
+- [ ] Leave the ODF format out of the initial batch.
+- [ ] Add a test for the format filter.
 
-Implemented, see [v0.7.0 changelog](docs/changelogs/v0.7.0.md).
+## v1.4.0
 
-### Out Of Scope
+The backup device scope sits after the cross-platform work, because the
+scope overlaps with the client-and-server story. A backup can connect to one
+device, to many devices, or to the current device that hosts Kibtab. The
+cross-platform address knowledge helps a backup reach another device.
 
-This release holds no export of an audit row.
+### feat(admin): Add the backup device scope
 
-## 9. Release v0.8.0 - Packaging
+Files:
+- edit `internal/core/ports/backup_service.go`
+- edit `internal/core/services/backup.go`
+- create `internal/core/services/device_scope_test.go`
+- edit `internal/adapters/driver/http/admin.go`
+- edit `docs/openapi.yaml`
+- edit `docs/self-hosting/configuration.md`
 
-**Goal:** GoReleaser ships binaries. Air runs the instance in development.
+Check: make check
 
-### Scope
+- [ ] Let the admin choose the backup scope: one device, many devices, or
+      the current device that hosts Kibtab.
+- [ ] Store the device list with the backup settings.
+- [ ] Default the scope to the current device that hosts Kibtab.
+- [ ] Reuse the cross-platform device address knowledge when a backup reaches
+      another device.
 
-Implemented, see [v0.8.0 changelog](docs/changelogs/v0.8.0.md).
+## v1.5.0
 
-### Out Of Scope
+Caddy fronts the instance from the edge. The set-up guide joins the
+self-hosting guides. An Alpine image serves Kibtab behind Caddy in the
+compose stack.
 
-The default job does not push an image to a registry.
-This section holds no Kubernetes guide.
+### docs: Add the Caddy setup guide
 
-## 10. Release v0.9.0 - Hardening
+Files:
+- create `docs/self-hosting/caddy.md`
+- edit `docs/self-hosting/README.md`
+- edit `docs/index.md`
 
-**Goal:** The instance survives load and it reports its health.
+Check: make docs-check
 
-### Scope
+- [ ] Write the Caddy guide. It names the domain, the TLS certificate, the
+      reverse proxy, the WebSocket upgrade, and the rate limit.
+- [ ] Link the guide from the self-hosting index.
+- [ ] Link the guide from the docs index.
 
-Implemented, see [v0.9.0 changelog](docs/changelogs/v0.9.0.md).
+### feat(build): Serve Kibtab with an Alpine image behind Caddy
 
-### Out Of Scope
+Files:
+- edit `Dockerfile`
+- edit `docker-compose.yml`
+- edit `Caddyfile`
+- edit `docs/self-hosting/deployment.md`
 
-This release holds no horizontal scale.
+Check: make check
 
-## 11. Release v1.0.0 - Stable
+- [ ] Serve the instance from an Alpine image at the edge with Caddy.
+- [ ] Confirm the compose stack runs Caddy, the Alpine-served instance, and
+      PostgreSQL.
+- [ ] Document the Alpine image in the deployment guide.
 
-**Goal:** The public interface freezes.
+## v1.6.0
 
-### Scope
+### feat: Add the Google Sheets adapter
 
-* [x] Freeze the REST paths and the JSON field names.
-* [x] Freeze the CLI flags and the exit codes.
-* [x] Confirm the Go 1 compatibility promise for each package.
-      Read [the Go 1 compatibility document](https://go.dev/doc/go1compat).
-* [x] Write the migration guide for each earlier version.
-      One guide holds the steps for each version.
-* [x] Confirm the Apache License 2.0 covers every file that Kibtab wrote.
-      `make licence-check` holds the confirmation.
-      The licence does not change at this version.
-* [ ] Sign the release artefact.
-* [ ] Publish the announcement.
-* [x] Add the contract test suite. It runs against the frozen interface.
+Files:
+- create `client/sheets/src/index.js`
+- create `client/sheets/package.json`
+- edit `internal/core/services/sync.go`
+- edit `docs/self-hosting/configuration.md`
 
-### Out Of Scope
+- [ ] Add a second inbound adapter. It uses Apps Script.
+- [ ] Send the same REST payload from the adapter.
 
-This release adds no feature.
+## v1.7.0
 
-### Done When
+### feat: Publish the Google Sheets add-on
 
-* [x] The contract test suite passes against the frozen interface.
-* [x] `docs/changelogs/v1.0.0.md` lists each change that breaks an interface
-      from v0.x.
-* [ ] The Office.js client passes the Windows test in section 15.
-      The release waits for that machine.
-* [x] Each migration guide exists.
+Files:
+- create `client/shared/src/logic.ts`
+- move `client/excel/src/index.ts` -> `client/shared/src/taskpane.ts`
+- create `client/sheets/src/add_on.ts`
 
-## 12. Releases After v1.0.0
+- [ ] Publish the add-on to the Google Workspace Marketplace.
+- [ ] Move the taskpane code to a shared package.
 
-These releases are the expected direction.
-The boxes stay open until the work starts.
+## v1.8.0
 
-### v1.1.0 - Google Sheets Adapter
+### feat: Discover the schema
 
-* [ ] Add a second inbound adapter. It uses Apps Script.
-* [ ] Send the same REST payload from the adapter.
+Files:
+- create `internal/core/services/schema.go`
+- create `internal/core/services/schema_test.go`
+- edit `internal/adapters/driven/postgres/table_registry.go`
+- edit `cmd/kibtab/main.go`
 
-### v1.2.0 - Google Sheets Add-On
+- [ ] Read the database schema. Build the table registry from it.
+- [ ] Drop the need for a table list in the environment.
 
-* [ ] Publish the add-on to the Google Workspace Marketplace.
-* [ ] Move the taskpane code to a shared package.
+## v1.9.0
 
-### v1.3.0 - Schema Discovery
+### feat: Support more value types
 
-* [ ] Read the database schema. Build the table registry from it.
-* [ ] Drop the need for a table list in the environment.
+Files:
+- edit `internal/core/domain/cell_value.go`
+- edit `internal/core/services/validation.go`
+- edit `internal/core/services/validation_test.go`
 
-### v1.4.0 - Value Types
-
-* [ ] Support the date type, the boolean type, the decimal type, and the
+- [ ] Support the date type, the boolean type, the decimal type, and the
       enum type.
-* [ ] Validate a value against the column type before the write.
+- [ ] Validate a value against the column type before the write.
 
-### v1.5.0 - Live Sync
+## v1.10.0
 
-* [ ] Add a WebSocket channel.
-* [ ] Push each change to each open taskpane.
+### feat: Add live sync over WebSocket
 
-### v1.6.0 - Offline Queue
+Files:
+- create `internal/adapters/driver/http/ws.go`
+- create `internal/adapters/driver/http/ws_test.go`
+- edit `internal/adapters/driver/http/handler.go`
+- edit `client/excel/src/index.ts`
+- edit `docs/self-hosting/configuration.md`
 
-* [ ] Store a change in the taskpane when the network fails.
-* [ ] Send the change when the network returns.
+- [ ] Add a WebSocket channel.
+- [ ] Push each change to each open taskpane.
 
-### v1.7.0 - Row Security
+## v1.11.0
 
-* [ ] Read the user claims in the core.
-* [ ] Add a row filter to each query.
+### feat: Queue an offline change in the taskpane
 
-### v1.8.0 - Multi-Database
+Files:
+- edit `client/excel/src/index.ts`
+- edit `client/excel/src/index.test.ts`
 
-* [ ] Add a driven adapter for DuckDB.
-* [ ] Keep the core package free of a change.
-* [ ] Run the `RowRepository` contract suite against DuckDB. It passes with
+- [ ] Store a change in the taskpane when the network fails.
+- [ ] Send the change when the network returns.
+
+## v1.12.0
+
+### feat: Add row security
+
+Files:
+- edit `internal/core/domain/sync_payload.go`
+- create `internal/core/services/row_policy.go`
+- edit `internal/adapters/driver/http/handler.go`
+
+- [ ] Read the user claims in the core.
+- [ ] Add a row filter to each query.
+
+## v1.13.0
+
+### feat: Add the DuckDB adapter
+
+Files:
+- create `internal/adapters/driven/duckdb/engine.go`
+- create `internal/adapters/driven/contracttest/duckdb_test.go`
+- edit `go.mod`
+- edit `cmd/kibtab/main.go`
+
+- [ ] Add a driven adapter for DuckDB.
+- [ ] Keep the core package free of a change.
+- [ ] Run the `RowRepository` contract suite against DuckDB. It passes with
       no change to the suite.
-* [ ] Measure the engine swap. Record the build time and the query time for
+- [ ] Measure the engine swap. Record the build time and the query time for
       each engine.
 
-### v1.9.0 - Query Views
+## v1.14.0
 
-* [ ] Store a named filter with a table.
-* [ ] Show the view in the taskpane.
+### feat: Add query views
 
-### v2.0.0 - New Public Interface
+Files:
+- edit `internal/core/domain/table_metadata.go`
+- create `internal/core/services/query_view.go`
+- edit `internal/adapters/driver/http/tables.go`
+- edit `client/excel/src/index.ts`
 
-* [ ] Replace the JSON body of the write route with a versioned envelope.
-* [ ] Remove the field names from v1.
-* [ ] Publish a migration guide for each v1 route.
+- [ ] Store a named filter with a table.
+- [ ] Show the view in the taskpane.
 
-### v3.0.0 - External Ports
+## v2.0.0
 
-* [ ] Open the port interfaces to an external module.
-* [ ] Load a module at start.
-* [ ] Let a module add a driven adapter.
+The write route changes shape, so this is the only MAJOR release. The public
+interface breaks once. The migration guide carries each v1 route.
 
-## 13. Risk And Mitigation
+### feat: Add a versioned write envelope
 
-| Risk | Effect | Mitigation |
-| --- | --- | --- |
-| A write race loses data | High | The version check runs in the transaction. |
-| A large table slows the page | Medium | The page size has a limit. The key has an index. |
-| Caddy holds a certificate rate limit | Medium | The stack supports a test domain first. |
-| A query appears in the core layer | High | CI fails the build on a driver import. |
-| A dependency needs CGO | High | The build sets `CGO_ENABLED=0`. The build then fails. |
-| The interface changes after v1.0.0 | High | The contract test suite freezes the interface. |
-| An upstream skill change alters the docs | Medium | The skill is vendored at a pinned commit. |
+Files:
+- edit `internal/adapters/driver/http/codec.go`
+- edit `internal/adapters/driver/http/frozen_interface_test.go`
+- edit `docs/openapi.yaml`
+- edit `docs/migration.md`
 
-## 14. When A Release Is Done
+- [ ] Replace the JSON body of the write route with a versioned envelope.
+- [ ] Remove the field names from v1.
+- [ ] Publish a migration guide for each v1 route.
 
-A release is done when each check in [the releasing guide](docs/releasing.md)
-passes. Read that guide before you tag a release.
+## v2.1.0
 
-## 15. Deferred Work
+### feat: Open the external ports
 
-The work below waits for a machine that the repository does not test.
-Start the first item when development continues on a Windows machine.
+Files:
+- create `internal/plugins/`
+- edit `go.mod`
+- edit `cmd/kibtab/main.go`
 
-### The Office.js Client On Windows
+- [ ] Open the port interfaces to an external module.
+- [ ] Load a module at start.
+- [ ] Let a module add a driven adapter.
 
-* [ ] Load `manifest.xml` in Microsoft Excel on Windows.
-* [ ] Edit a cell in the taskpane. `psql` shows the new value.
-* [ ] Edit one cell from two taskpanes. The second write gets the conflict
-      code and the message.
+## v2.2.0
 
-The repository tests the client build on Linux.
-It tests no Office.js host, because the host needs Windows and Excel.
-Read [the v0.6.0 changelog](docs/changelogs/v0.6.0.md) for the client.
+The ODF format is the lowest priority of the planned work. It joins the admin
+backup filter after the initial batch is proven.
+
+### feat(admin): Back up the ODF format
+
+Files:
+- edit `internal/core/services/backup.go`
+- edit `docs/self-hosting/configuration.md`
+
+Check: make check
+
+- [ ] Add the ODF format (.ods) to the backup filter.
+- [ ] Keep the ODF format out of the default list. The admin opts in to it.
+- [ ] Add a test that the backup keeps an ODF file when the admin opts in.
